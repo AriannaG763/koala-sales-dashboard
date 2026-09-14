@@ -147,6 +147,21 @@
 
   .chart-wrap { position: relative; }
   svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
+
+  /* category pie/donut charts */
+  .pie-grid { display: flex; gap: 28px; flex-wrap: wrap; }
+  .pie-col { flex: 1; min-width: 200px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .pie-col-title { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  .pie-wrap { position: relative; width: 160px; height: 160px; flex: none; }
+  svg.pie-chart { width: 100%; height: 100%; display: block; }
+  .pie-center-label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
+  .pie-center-label .val { font-size: 15px; font-weight: 700; color: var(--ink); }
+  .pie-center-label .lbl { font-size: 10.5px; color: var(--ink-muted); }
+  .pie-legend { width: 100%; max-width: 280px; display: flex; flex-direction: column; gap: 6px; }
+  .pie-legend-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
+  .pie-legend-row .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  .pie-legend-row .name { flex: 1; color: var(--ink-2); }
+  .pie-legend-row .pct { font-weight: 700; font-variant-numeric: tabular-nums; }
   .axis-label { fill: var(--ink-muted); font-size: 10.5px; }
   .gridline { stroke: var(--grid); stroke-width: 1; }
   .hover-col { fill: transparent; }
@@ -318,6 +333,30 @@
     <div class="chart-wrap">
       <svg class="chart" id="trendChart" viewBox="0 0 960 300" preserveAspectRatio="none"></svg>
       <div class="tooltip" id="trendTooltip"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <div class="panel-title">Quota per categoria</div>
+      </div>
+    </div>
+    <div class="pie-grid">
+      <div class="pie-col">
+        <div class="pie-col-title">Pezzi venduti</div>
+        <div class="pie-wrap">
+          <svg class="pie-chart" id="pieUnits" viewBox="0 0 160 160"></svg>
+        </div>
+        <div class="pie-legend" id="pieUnitsLegend"></div>
+      </div>
+      <div class="pie-col">
+        <div class="pie-col-title">Total Sales</div>
+        <div class="pie-wrap">
+          <svg class="pie-chart" id="pieRevenue" viewBox="0 0 160 160"></svg>
+        </div>
+        <div class="pie-legend" id="pieRevenueLegend"></div>
+      </div>
     </div>
   </div>
 
@@ -712,6 +751,93 @@
         render();
       });
     });
+
+    DASH.rerenders.push(render);
+    render();
+  })();
+
+  // ---------- Category share pie charts (units + Total Sales) ----------
+  (function () {
+    var svgUnits = document.getElementById('pieUnits');
+    var svgRevenue = document.getElementById('pieRevenue');
+    var legendUnits = document.getElementById('pieUnitsLegend');
+    var legendRevenue = document.getElementById('pieRevenueLegend');
+    var wrapUnits = svgUnits.parentElement;
+    var wrapRevenue = svgRevenue.parentElement;
+    var svgNS = 'http://www.w3.org/2000/svg';
+
+    function el(tag, attrs) {
+      var e = document.createElementNS(svgNS, tag);
+      for (var k in attrs) e.setAttribute(k, attrs[k]);
+      return e;
+    }
+
+    function ensureCenterLabel(wrap) {
+      var lbl = wrap.querySelector('.pie-center-label');
+      if (!lbl) {
+        lbl = document.createElement('div');
+        lbl.className = 'pie-center-label';
+        lbl.innerHTML = '<div class="val"></div><div class="lbl"></div>';
+        wrap.appendChild(lbl);
+      }
+      return lbl;
+    }
+
+    function renderDonut(svg, wrap, legendEl, rows, metricIndex, formatValue, centerLabelText) {
+      var byCategory = {};
+      var total = 0;
+      rows.forEach(function (r) {
+        var val = r[metricIndex];
+        byCategory[r[1]] = (byCategory[r[1]] || 0) + val;
+        total += val;
+      });
+      var entries = Object.keys(byCategory).map(function (c) {
+        return { name: c, value: byCategory[c] };
+      }).filter(function (e) { return e.value > 0; })
+        .sort(function (a, b) { return b.value - a.value; });
+
+      svg.innerHTML = '';
+      var cx = 80, cy = 80, r = 58, strokeWidth = 26;
+      var circumference = 2 * Math.PI * r;
+      var offset = 0;
+      if (entries.length === 0) {
+        svg.appendChild(el('circle', { cx: cx, cy: cy, r: r, fill: 'none', stroke: 'var(--grid)', 'stroke-width': strokeWidth }));
+      }
+      entries.forEach(function (e) {
+        var meta = CATEGORY_META[e.name] || { color: 'var(--ink-muted)', label: e.name };
+        var dash = total > 0 ? (e.value / total) * circumference : 0;
+        svg.appendChild(el('circle', {
+          cx: cx, cy: cy, r: r, fill: 'none',
+          stroke: meta.color, 'stroke-width': strokeWidth,
+          'stroke-dasharray': dash.toFixed(2) + ' ' + (circumference - dash).toFixed(2),
+          'stroke-dashoffset': (-offset).toFixed(2),
+          transform: 'rotate(-90 ' + cx + ' ' + cy + ')'
+        }));
+        offset += dash;
+      });
+
+      var centerLabel = ensureCenterLabel(wrap);
+      centerLabel.querySelector('.val').textContent = formatValue(total);
+      centerLabel.querySelector('.lbl').textContent = centerLabelText;
+
+      legendEl.innerHTML = entries.map(function (e) {
+        var meta = CATEGORY_META[e.name] || { color: 'var(--ink-muted)', label: e.name };
+        var pct = total > 0 ? (e.value / total * 100) : 0;
+        return '<div class="pie-legend-row"><span class="dot" style="background:' + meta.color + '"></span>' +
+          '<span class="name">' + meta.label + '</span>' +
+          '<span class="pct">' + pct.toFixed(1) + '%</span></div>';
+      }).join('') || '<div class="pie-legend-row"><span class="name">Nessun dato nel periodo</span></div>';
+    }
+
+    function render() {
+      var rows = dailyCatProduct.filter(function (r) {
+        if (r[0] < DASH.start || r[0] > DASH.end) return false;
+        if (DASH.country !== 'ALL' && r[5] !== DASH.country) return false;
+        return true;
+      });
+      renderDonut(svgUnits, wrapUnits, legendUnits, rows, 3, fmtInt, 'pezzi');
+      renderDonut(svgRevenue, wrapRevenue, legendRevenue, rows, 4, function (v) { return fmtEUR(v, 0); }, 'Total Sales');
+    }
 
     DASH.rerenders.push(render);
     render();
