@@ -372,6 +372,7 @@
       <input type="text" id="detailSearch" class="search-input" placeholder="Cerca prodotto o variante…">
       <select id="detailCategory" class="cat-select"></select>
       <select id="detailSortBy" class="cat-select">
+        <option value="fixed">Ordine categorie</option>
         <option value="revenue">Ordina per Total Sales</option>
         <option value="units">Ordina per unità</option>
         <option value="name">Ordina alfabeticamente</option>
@@ -408,29 +409,76 @@
 
   // Category overrides applied to every raw row from the sheet, so a future data refresh
   // doesn't need this reclassification redone by hand. "Altro" and "Other" are the same
-  // bucket in the source sheet (merged here); a few products are recategorized by name
-  // regardless of what the sheet currently labels them.
+  // bucket in the source sheet (merged here); products are recategorized by name according
+  // to the fixed taxonomy below, regardless of what the sheet currently labels them.
   function normalizeCategory(rawCategory, product) {
-    var p = product.toLowerCase();
-    if (p.indexOf('neck support') !== -1) return 'Babywearing';
+    var p = (product || '').toLowerCase();
+
+    // Babywearing
+    if (p.indexOf('cuddle band') !== -1) return 'Babywearing';
+    if (p.indexOf('cuddle carry') !== -1) return 'Babywearing';
     if (p.indexOf('cuddle breeze') !== -1) return 'Babywearing';
     if (p.indexOf('cuddle wrap') !== -1) return 'Babywearing';
-    if (p.indexOf('corso babywearing') !== -1) return 'Babywearing';
+    if (p.indexOf('neck support') !== -1) return 'Babywearing';
+    if (p.indexOf('head support') !== -1) return 'Babywearing';
+    if (p.indexOf('washing bag') !== -1) return 'Babywearing';
+    if (p.indexOf('magic flip') !== -1) return 'Babywearing';
+    if (p.indexOf('teething pad') !== -1) return 'Babywearing';
+    if (p.indexOf('babywearing') !== -1) return 'Babywearing';
+
+    // Pregnancy
+    if (p.indexOf('hugs') !== -1) return 'Pregnancy';
+    if (p.indexOf('belly band') !== -1) return 'Pregnancy';
     if (p.indexOf('newborn bag') !== -1) return 'Pregnancy';
+
+    // Newborn Pillows
+    if (p.indexOf('perfect head') !== -1) return 'Newborn Pillows';
+
+    // Breastfeeding
+    if (p.indexOf('hug baby') !== -1) return 'Breastfeeding';
+    if (p.indexOf('silver') !== -1) return 'Breastfeeding';
+
+    // Muslin Cloths
+    if (p.indexOf('soft touch') !== -1) return 'Muslin Cloths';
+
+    // Nursery & Bath Time
+    if (p.indexOf('caddy bag') !== -1) return 'Nursery & Bath Time';
+    if (p.indexOf('necessaire') !== -1) return 'Nursery & Bath Time';
+    if (p.indexOf('bathrobe') !== -1) return 'Nursery & Bath Time';
+    if (p.indexOf('hooded towel') !== -1) return 'Nursery & Bath Time';
+    if (p.indexOf('poncho') !== -1) return 'Nursery & Bath Time';
+
+    // Skincare
+    if (p.indexOf('organic') !== -1) return 'Skincare';
+    if (p.indexOf('firming') !== -1) return 'Skincare';
+
     if (rawCategory === 'Altro') return 'Other';
     return rawCategory;
   }
 
+  // Ordine fisso richiesto per categorie e, dentro ciascuna, per prodotto
+  // (usato dalla nuova opzione di ordinamento "Ordine categorie" nel dettaglio
+  // prodotti). Le categorie/prodotti non elencati qui finiscono in fondo.
+  var CATEGORY_ORDER = ['Babywearing', 'Pregnancy', 'Newborn Pillows', 'Breastfeeding', 'Muslin Cloths', 'Nursery & Bath Time', 'Skincare', 'Bundle', 'Other'];
+  var PRODUCT_ORDER = {
+    'Babywearing': ['Cuddle Band 2', 'Cuddle Band', 'Cuddle Breeze', 'Cuddle Band 2 Modal', 'Cuddle Band 2 Linen', 'Cuddle Band Stretchy', 'Cuddle Carry', 'Neck Support', 'Washing Bag', 'Magic Flip', 'Teething Pad', 'Corso Babywearing'],
+    'Pregnancy': ['Hugs Plus', 'Hugs', 'Hugs Bamboo', 'Belly Band', 'Newborn Bags', 'Hugs Plus Pillowcase', 'Hugs Pillowcase'],
+    'Newborn Pillows': ['Perfect Head', 'Perfect Head Maxi', 'Perfect Head Breastfeeding', 'Perfect Head Pillowcase', 'Perfect Head Maxi Pillowcase'],
+    'Breastfeeding': ['Hug Baby', 'Silver Cups', 'Silver Care Kit'],
+    'Muslin Cloths': ['Soft Touch 30x30', 'Soft Touch 80x80', 'Soft Touch 120x120'],
+    'Nursery & Bath Time': ['Caddy Bag', 'Necessaire', 'Bathrobe', 'Poncho']
+  };
+
   var CATEGORY_META = {
-    'Babywearing':    { color: 'var(--cat-babywearing)',   label: 'Babywearing' },
-    'Newborn Pillows':{ color: 'var(--cat-newborn)',       label: 'Newborn Pillows' },
-    'Breastfeeding':  { color: 'var(--cat-breastfeeding)', label: 'Breastfeeding' },
-    'Skincare':       { color: 'var(--cat-skincare)',      label: 'Skincare' },
-    'Pregnancy':      { color: 'var(--cat-pregnancy)',     label: 'Pregnancy' },
-    'Muslin Cloths':  { color: 'var(--cat-muslin)',        label: 'Muslin Cloths' },
-    'Nursery & Bath Time': { color: 'var(--cat-nursery)',  label: 'Nursery & Bath Time' },
-    'Bundle':         { color: 'var(--cat-bundle)',        label: 'Bundle' },
-    'Other':          { color: 'var(--cat-other)',         label: 'Other' }
+    'Babywearing':         { color: 'var(--cat-babywearing)',   label: 'Babywearing' },
+    'Pregnancy':           { color: 'var(--cat-pregnancy)',     label: 'Pregnancy' },
+    'Newborn Pillows':     { color: 'var(--cat-newborn)',       label: 'Newborn Pillows' },
+    'Breastfeeding':       { color: 'var(--cat-breastfeeding)', label: 'Breastfeeding' },
+    'Muslin Cloths':       { color: 'var(--cat-muslin)',        label: 'Muslin Cloths' },
+    'Nursery & Bath Time': { color: 'var(--cat-nursery)',       label: 'Nursery & Bath Time' },
+    'Skincare':            { color: 'var(--cat-skincare)',      label: 'Skincare' },
+    'Bundle':              { color: 'var(--cat-bundle)',        label: 'Bundle' },
+    'Other':               { color: 'var(--cat-other)',         label: 'Other' }
   };
 
   // Daily units/revenue aggregated from the "Prodotti da Shopify" Google Sheet (tab "Dati"),
@@ -891,7 +939,7 @@
       catSelect.appendChild(o);
     });
 
-    var state = { search: '', category: 'all', sortBy: 'revenue' };
+    var state = { search: '', category: 'all', sortBy: 'fixed' };
     var openCats = {};
     var openProducts = {};
 
@@ -924,8 +972,23 @@
       return cats;
     }
 
-    function sortNodes(arr) {
+    // kind: 'category' | 'product' | 'variant'. parentCategory: nome della categoria
+    // (serve solo per 'product', per guardare l'ordine giusto in PRODUCT_ORDER).
+    function sortNodes(arr, kind, parentCategory) {
       var by = state.sortBy;
+      if (by === 'fixed') {
+        var order = kind === 'category' ? CATEGORY_ORDER : (kind === 'product' ? (PRODUCT_ORDER[parentCategory] || []) : null);
+        if (order) {
+          return arr.slice().sort(function (a, b) {
+            var ia = order.indexOf(a.name); if (ia === -1) ia = order.length;
+            var ib = order.indexOf(b.name); if (ib === -1) ib = order.length;
+            if (ia !== ib) return ia - ib;
+            return b.revenue - a.revenue;
+          });
+        }
+        // Le varianti non hanno un ordine fisso definito: fallback per revenue.
+        return arr.slice().sort(function (a, b) { return b.revenue - a.revenue; });
+      }
       return arr.slice().sort(function (a, b) {
         if (by === 'name') return a.name.localeCompare(b.name);
         if (by === 'units') return b.units - a.units;
@@ -982,7 +1045,7 @@
       var catNames = Object.keys(tree).filter(function (c) {
         return state.category === 'all' || c === state.category;
       });
-      var catNodes = sortNodes(catNames.map(function (c) { return tree[c]; }));
+      var catNodes = sortNodes(catNames.map(function (c) { return tree[c]; }), 'category');
 
       var html = '';
       var shownLeaves = 0;
@@ -996,10 +1059,10 @@
 
       catNodes.forEach(function (cat) {
         var meta = CATEGORY_META[cat.name] || { color: 'var(--ink-muted)', label: cat.name };
-        var productNodes = sortNodes(Object.keys(cat.products).map(function (p) { return cat.products[p]; }));
+        var productNodes = sortNodes(Object.keys(cat.products).map(function (p) { return cat.products[p]; }), 'product', cat.name);
 
         var visibleProducts = productNodes.map(function (pg) {
-          var variants = sortNodes(Object.keys(pg.variants).map(function (v) { return pg.variants[v]; }));
+          var variants = sortNodes(Object.keys(pg.variants).map(function (v) { return pg.variants[v]; }), 'variant');
           if (searchActive) variants = variants.filter(function (v) { return matchesSearch(v.name) || matchesSearch(pg.name); });
           return { pg: pg, variants: variants, stats: searchActive ? sumNodesByDate(variants) : pg };
         }).filter(function (x) { return !searchActive || x.variants.length > 0; });
