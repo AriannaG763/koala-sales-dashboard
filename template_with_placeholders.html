@@ -551,7 +551,7 @@
   // per prodotto, così non restano sparse su righe diverse.
   function normalizeVariantName(product, variant) {
     var v = (variant || '').trim();
-    var key = v.toLowerCase().replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
+    var key = v.toLowerCase().replace(/[-\/]/g, ' ').replace(/\s+/g, ' ').trim();
 
     if (product === 'Cuddle Band 2') {
       if (key === 'sage green') return 'Pale Green';
@@ -563,6 +563,10 @@
       if (key === 'blue') return 'Dark Blue';
       if (key === 'anthracite') return 'Dark Grey';
       if (key === 'grey') return 'Light Grey';
+    }
+    if (product === 'Hug Baby C-pillow') {
+      if (key === 'hedgehog penguin') return 'Hedgehog Penguin';
+      if (key === 'mouse koala') return 'Mouse Koala';
     }
     // Newborn Bags non ha varianti reali: alcune righe hanno comunque un
     // nome di opzione Shopify valorizzato ("Maternity Hospital Bag
