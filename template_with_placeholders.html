@@ -416,9 +416,9 @@
 
     // Set/bundle composti non vanno nella categoria del prodotto che nominano
     // solo perché ne contengono il nome nel titolo (es. "Cuddle Band 2 Complete
-    // Set", "CUDDLE BAND ACCESSORIES" non sono Babywearing, sono Bundle).
-    if (p.indexOf('complete set') !== -1) return 'Bundle';
-    if (p.indexOf('accessories') !== -1) return 'Bundle';
+    // Set", "CUDDLE BAND ACCESSORIES", "Perfect Head Duo Set" non sono prodotti
+    // singoli, sono Bundle).
+    if (p.indexOf(' set') !== -1 || p.indexOf('bundle') !== -1 || p.indexOf('accessories') !== -1) return 'Bundle';
 
     // Babywearing
     if (p.indexOf('cuddle band') !== -1) return 'Babywearing';
@@ -446,14 +446,14 @@
     if (p.indexOf('silver') !== -1) return 'Breastfeeding';
 
     // Muslin Cloths
-    if (p.indexOf('soft touch') !== -1) return 'Muslin Cloths';
+    if (p.indexOf('soft touch') !== -1 || p.indexOf('muslin') !== -1) return 'Muslin Cloths';
 
-    // Nursery & Bath Time
-    if (p.indexOf('caddy bag') !== -1) return 'Nursery & Bath Time';
-    if (p.indexOf('necessaire') !== -1) return 'Nursery & Bath Time';
-    if (p.indexOf('bathrobe') !== -1) return 'Nursery & Bath Time';
-    if (p.indexOf('hooded towel') !== -1) return 'Nursery & Bath Time';
-    if (p.indexOf('poncho') !== -1) return 'Nursery & Bath Time';
+    // Bath Club
+    if (p.indexOf('caddy bag') !== -1) return 'Bath Club';
+    if (p.indexOf('necessaire') !== -1) return 'Bath Club';
+    if (p.indexOf('bathrobe') !== -1) return 'Bath Club';
+    if (p.indexOf('hooded towel') !== -1) return 'Bath Club';
+    if (p.indexOf('poncho') !== -1) return 'Bath Club';
 
     // Skincare
     if (p.indexOf('organic') !== -1) return 'Skincare';
@@ -465,15 +465,17 @@
 
   // Alcuni titoli nel foglio hanno ancora il colore incollato al nome prodotto invece
   // di essere una variante separata (es. "CUDDLE BAND 2 Newborn Baby Wrap - Light
-  // Brown"): qui teniamo solo la parte prima del trattino come nome prodotto.
+  // Brown"): qui teniamo solo la parte prima del trattino come nome prodotto. Il
+  // trattino deve avere uno spazio da almeno un lato, per non spezzare parole composte
+  // come "C-Shaped" o "Leopard-print" che non separano affatto un colore.
   function stripEmbeddedColor(product) {
-    var m = (product || '').match(/^(.*?)\s*-\s*(.+)$/);
+    var m = (product || '').match(/^(.*?)(?:\s-\s*|-\s+)(.+)$/);
     return m ? m[1].trim() : (product || '');
   }
 
   // Il colore incollato al titolo (vedi sopra), se presente.
   function embeddedColorSuffix(product) {
-    var m = (product || '').match(/^(.*?)\s*-\s*(.+)$/);
+    var m = (product || '').match(/^(.*?)(?:\s-\s*|-\s+)(.+)$/);
     return m ? m[2].trim() : null;
   }
 
@@ -509,6 +511,38 @@
     if (lower.indexOf('leggings') !== -1 || lower.indexOf('leggins') !== -1) return 'Leggins';
     if (lower.indexOf('newborn bag') !== -1) return 'Newborn Bags';
 
+    // Newborn Pillows
+    if (lower.indexOf('pillowcase for perfect head') !== -1) return 'Pillowcase Perfect Head';
+    if (lower.indexOf('perfect head maxi') !== -1) return 'Perfect Head Maxi Air';
+    if (lower.indexOf('perfect head nursing') !== -1 || lower.indexOf('perfect head breastfeeding') !== -1) return 'Perfect Head Breastfeeding';
+    if (lower.indexOf('perfect head') !== -1) return 'Perfect Head Air';
+
+    // Breastfeeding
+    if (lower.indexOf('hug baby') !== -1) return 'Hug Baby C-pillow';
+    if (lower.indexOf('silver cups') !== -1) return 'Silver Cups';
+
+    // Muslin Cloths (incluse le varianti Bamboo)
+    if (lower.indexOf('30x30') !== -1) return 'Soft Touch 30x30';
+    if (lower.indexOf('80x80') !== -1) return 'Soft Touch 80x80';
+    if (lower.indexOf('120x120') !== -1) return 'Soft Touch 120x120';
+
+    // Bath Club (inclusi Bamboo/Waffle/Essence/Lab per Bathrobe e Poncho).
+    // Poncho va controllato prima: i suoi titoli contengono anche "Hooded Towel".
+    if (lower.indexOf('caddy bag') !== -1) return 'Caddy Bag';
+    if (lower.indexOf('necessaire') !== -1) return 'Necessaire';
+    if (lower.indexOf('poncho') !== -1) return 'Poncho';
+    if (lower.indexOf('bathrobe') !== -1) return 'Bathrobe';
+
+    // Other
+    if (lower === 'shipping insurance') return 'Shipping Insurance';
+    if (lower === 'baby print') return 'Baby Print';
+    if (lower === 'nail kit') return 'Nail Kit';
+    if (lower.indexOf('magic bib') !== -1) return 'Magic Bib';
+    if (lower === 'gift box') return 'Gift Box';
+    if (lower.indexOf('growth chart') !== -1) return 'Playful Growth Chart';
+    if (lower.indexOf('cash on delivery') !== -1) return 'Cash on Delivery Fee';
+    if (lower === 'shipping') return 'Shipping';
+
     return p;
   }
 
@@ -536,28 +570,30 @@
   // Ordine fisso richiesto per categorie e, dentro ciascuna, per prodotto
   // (usato dalla nuova opzione di ordinamento "Ordine categorie" nel dettaglio
   // prodotti). Le categorie/prodotti non elencati qui finiscono in fondo.
-  // Babywearing e Pregnancy aggiornati 2026-12-03 (prova); le altre categorie
-  // restano come prima finché non arriva l'elenco definitivo anche per loro.
-  var CATEGORY_ORDER = ['Babywearing', 'Pregnancy', 'Newborn Pillows', 'Breastfeeding', 'Muslin Cloths', 'Nursery & Bath Time', 'Skincare', 'Bundle', 'Other'];
+  // Tutte le categorie aggiornate 2026-12-03 su indicazione di Arianna; "Nursery &
+  // Bath Time" rinominata in "Bath Club". Skincare e Bundle non hanno un ordine
+  // prodotto specifico richiesto, quindi restano ordinati per revenue.
+  var CATEGORY_ORDER = ['Babywearing', 'Pregnancy', 'Newborn Pillows', 'Breastfeeding', 'Muslin Cloths', 'Bath Club', 'Skincare', 'Bundle', 'Other'];
   var PRODUCT_ORDER = {
     'Babywearing': ['Cuddle Band 2', 'Cuddle Band 1', 'Cuddle Band 2 Modal', 'Cuddle Band 2 Breeze', 'Cuddle Carry', 'Neck Support', 'Magic Flip', 'Teething Pad', 'Washing Bag'],
     'Pregnancy': ['Hugs Plus', 'Hugs', 'Hugs Bamboo', 'Comfort Band', 'Leggins', 'Newborn Bags', 'Pillowcase for Hugs'],
-    'Newborn Pillows': ['Perfect Head', 'Perfect Head Maxi', 'Perfect Head Breastfeeding', 'Perfect Head Pillowcase', 'Perfect Head Maxi Pillowcase'],
-    'Breastfeeding': ['Hug Baby', 'Silver Cups', 'Silver Care Kit'],
+    'Newborn Pillows': ['Perfect Head Air', 'Perfect Head Maxi Air', 'Perfect Head Breastfeeding', 'Pillowcase Perfect Head'],
+    'Breastfeeding': ['Hug Baby C-pillow', 'Silver Cups', 'Silver Kit'],
     'Muslin Cloths': ['Soft Touch 30x30', 'Soft Touch 80x80', 'Soft Touch 120x120'],
-    'Nursery & Bath Time': ['Caddy Bag', 'Necessaire', 'Bathrobe', 'Poncho']
+    'Bath Club': ['Caddy Bag', 'Necessaire', 'Bathrobe', 'Poncho'],
+    'Other': ['Shipping Insurance', 'Baby Print', 'Nail Kit', 'Magic Bib', 'Gift Box', 'Playful Growth Chart', 'Cash on Delivery Fee', 'Shipping']
   };
 
   var CATEGORY_META = {
-    'Babywearing':         { color: 'var(--cat-babywearing)',   label: 'Babywearing' },
-    'Pregnancy':           { color: 'var(--cat-pregnancy)',     label: 'Pregnancy' },
-    'Newborn Pillows':     { color: 'var(--cat-newborn)',       label: 'Newborn Pillows' },
-    'Breastfeeding':       { color: 'var(--cat-breastfeeding)', label: 'Breastfeeding' },
-    'Muslin Cloths':       { color: 'var(--cat-muslin)',        label: 'Muslin Cloths' },
-    'Nursery & Bath Time': { color: 'var(--cat-nursery)',       label: 'Nursery & Bath Time' },
-    'Skincare':            { color: 'var(--cat-skincare)',      label: 'Skincare' },
-    'Bundle':              { color: 'var(--cat-bundle)',        label: 'Bundle' },
-    'Other':               { color: 'var(--cat-other)',         label: 'Other' }
+    'Babywearing':     { color: 'var(--cat-babywearing)',   label: 'Babywearing' },
+    'Pregnancy':       { color: 'var(--cat-pregnancy)',     label: 'Pregnancy' },
+    'Newborn Pillows': { color: 'var(--cat-newborn)',       label: 'Newborn Pillows' },
+    'Breastfeeding':   { color: 'var(--cat-breastfeeding)', label: 'Breastfeeding' },
+    'Muslin Cloths':   { color: 'var(--cat-muslin)',        label: 'Muslin Cloths' },
+    'Bath Club':       { color: 'var(--cat-nursery)',       label: 'Bath Club' },
+    'Skincare':        { color: 'var(--cat-skincare)',      label: 'Skincare' },
+    'Bundle':          { color: 'var(--cat-bundle)',        label: 'Bundle' },
+    'Other':           { color: 'var(--cat-other)',         label: 'Other' }
   };
 
   // Daily units/revenue aggregated from the "Prodotti da Shopify" Google Sheet (tab "Dati"),
@@ -983,6 +1019,12 @@
     if (canonicalProduct === 'Leggins') {
       var color = embeddedColorSuffix(rawProduct);
       if (color) r[3] = color;
+    }
+    // Alcune righe di Hug Baby C-pillow hanno la variante scritta come
+    // "Shaped Pillow - Nero" invece di solo "Nero" (artefatto del foglio): qui
+    // teniamo solo il colore.
+    if (canonicalProduct === 'Hug Baby C-pillow') {
+      r[3] = (r[3] || '').replace(/^Shaped Pillow\s*-\s*/i, '').trim() || r[3];
     }
     r[2] = canonicalProduct;
     r[3] = normalizeVariantName(r[2], r[3]);
