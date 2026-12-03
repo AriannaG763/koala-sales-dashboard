@@ -564,6 +564,10 @@
       if (key === 'anthracite') return 'Dark Grey';
       if (key === 'grey') return 'Light Grey';
     }
+    // Newborn Bags non ha varianti reali: alcune righe hanno comunque un
+    // nome di opzione Shopify valorizzato ("Maternity Hospital Bag
+    // Organisers"), da trattare come le altre righe senza variante.
+    if (product === 'Newborn Bags') return 'Default';
     return v;
   }
 
@@ -1029,6 +1033,17 @@
     r[2] = canonicalProduct;
     r[3] = normalizeVariantName(r[2], r[3]);
     r[1] = normalizeCategory(r[1], r[2]);
+    // Pillowcase for Hugs/Hugs Plus e Pillowcase Perfect Head Air/Maxi Air
+    // sono stati uniti in un unico Liv2, ma condividono gli stessi nomi
+    // colore (es. "Grey", "Blossom Purple"): senza indicarlo, il livello
+    // colore confonderebbe varianti di prodotti diversi. Qui anteponiamo il
+    // nome prodotto completo di origine al colore.
+    if (r[2] === 'Pillowcase for Hugs') {
+      r[3] = (/hugs plus/i.test(rawProduct) ? 'Hugs Plus' : 'Hugs') + ' - ' + r[3];
+    }
+    if (r[2] === 'Pillowcase Perfect Head') {
+      r[3] = (/maxi/i.test(rawProduct) ? 'Perfect Head Maxi Air' : 'Perfect Head Air') + ' - ' + r[3];
+    }
   });
 
   // ---------- Product detail tree (category › product › variant), daily columns + Totale ----------
