@@ -456,13 +456,22 @@
     return rawCategory;
   }
 
+  // Alcuni prodotti vanno mostrati come un'unica riga anche se il foglio li tiene
+  // distinti (es. le federe di Hugs e Hugs Plus, unite in "Pillowcase for Hugs").
+  function normalizeProductName(product) {
+    if (product === 'Hugs Pillowcase' || product === 'Hugs Plus Pillowcase') return 'Pillowcase for Hugs';
+    return product;
+  }
+
   // Ordine fisso richiesto per categorie e, dentro ciascuna, per prodotto
   // (usato dalla nuova opzione di ordinamento "Ordine categorie" nel dettaglio
   // prodotti). Le categorie/prodotti non elencati qui finiscono in fondo.
+  // Babywearing e Pregnancy aggiornati 2026-12-03 (prova); le altre categorie
+  // restano come prima finché non arriva l'elenco definitivo anche per loro.
   var CATEGORY_ORDER = ['Babywearing', 'Pregnancy', 'Newborn Pillows', 'Breastfeeding', 'Muslin Cloths', 'Nursery & Bath Time', 'Skincare', 'Bundle', 'Other'];
   var PRODUCT_ORDER = {
-    'Babywearing': ['Cuddle Band 2', 'Cuddle Band', 'Cuddle Breeze', 'Cuddle Band 2 Modal', 'Cuddle Band 2 Linen', 'Cuddle Band Stretchy', 'Cuddle Carry', 'Neck Support', 'Washing Bag', 'Magic Flip', 'Teething Pad', 'Corso Babywearing'],
-    'Pregnancy': ['Hugs Plus', 'Hugs', 'Hugs Bamboo', 'Belly Band', 'Newborn Bags', 'Hugs Plus Pillowcase', 'Hugs Pillowcase'],
+    'Babywearing': ['Cuddle Band 2', 'Cuddle Band 1', 'Cuddle Band 2 Modal', 'Cuddle Band 2 Breeze', 'Cuddle Carry', 'Neck Support', 'Magic Flip', 'Teething Pad', 'Washing Bag'],
+    'Pregnancy': ['Hugs Plus', 'Hugs', 'Hugs Bamboo', 'Comfort Band', 'Leggins', 'Newborn Bags', 'Pillowcase for Hugs'],
     'Newborn Pillows': ['Perfect Head', 'Perfect Head Maxi', 'Perfect Head Breastfeeding', 'Perfect Head Pillowcase', 'Perfect Head Maxi Pillowcase'],
     'Breastfeeding': ['Hug Baby', 'Silver Cups', 'Silver Care Kit'],
     'Muslin Cloths': ['Soft Touch 30x30', 'Soft Touch 80x80', 'Soft Touch 120x120'],
@@ -486,7 +495,7 @@
   // currently in the sheet so the in-page date picker can select any sub-range, not just the last 30 days.
   // Row: [date, category, product, units, revenue, countryBucket]
   var dailyCatProduct = __DAILY_CAT_PRODUCT_JSON__;
-  dailyCatProduct.forEach(function (r) { r[1] = normalizeCategory(r[1], r[2]); });
+  dailyCatProduct.forEach(function (r) { r[2] = normalizeProductName(r[2]); r[1] = normalizeCategory(r[1], r[2]); });
 
   document.getElementById('genDate').textContent = '__GEN_DATE__';
 
@@ -896,7 +905,7 @@
   // picker can select any sub-range, not just the last 30 days.
   // Row: [date, category, product, variant, units, revenue, countryBucket]
   var productDetailDaily = __PRODUCT_DETAIL_DAILY_JSON__;
-  productDetailDaily.forEach(function (r) { r[1] = normalizeCategory(r[1], r[2]); });
+  productDetailDaily.forEach(function (r) { r[2] = normalizeProductName(r[2]); r[1] = normalizeCategory(r[1], r[2]); });
 
   // ---------- Product detail tree (category › product › variant), daily columns + Totale ----------
   (function () {
