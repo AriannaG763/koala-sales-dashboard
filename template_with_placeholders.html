@@ -428,7 +428,8 @@
 
     // Pregnancy
     if (p.indexOf('hugs') !== -1) return 'Pregnancy';
-    if (p.indexOf('belly band') !== -1) return 'Pregnancy';
+    if (p.indexOf('belly band') !== -1 || p.indexOf('comfort band') !== -1) return 'Pregnancy';
+    if (p.indexOf('leggings') !== -1 || p.indexOf('leggins') !== -1) return 'Pregnancy';
     if (p.indexOf('newborn bag') !== -1) return 'Pregnancy';
 
     // Newborn Pillows
@@ -456,11 +457,47 @@
     return rawCategory;
   }
 
-  // Alcuni prodotti vanno mostrati come un'unica riga anche se il foglio li tiene
-  // distinti (es. le federe di Hugs e Hugs Plus, unite in "Pillowcase for Hugs").
+  // Alcuni titoli nel foglio hanno ancora il colore incollato al nome prodotto invece
+  // di essere una variante separata (es. "CUDDLE BAND 2 Newborn Baby Wrap - Light
+  // Brown"): qui teniamo solo la parte prima del trattino come nome prodotto.
+  function stripEmbeddedColor(product) {
+    var m = (product || '').match(/^(.*?)\s*-\s*(.+)$/);
+    return m ? m[1].trim() : (product || '');
+  }
+
+  // Riconduce i titoli (anche quelli con il colore appena tolto) al nome fisso
+  // voluto, anche quando sono stati rinominati su Shopify o uniti in un'unica
+  // riga (es. le federe di Hugs e Hugs Plus, unite in "Pillowcase for Hugs").
+  // Prodotti/categorie non ancora coperti qui restano con il nome ripulito.
   function normalizeProductName(product) {
-    if (product === 'Hugs Pillowcase' || product === 'Hugs Plus Pillowcase') return 'Pillowcase for Hugs';
-    return product;
+    var p = stripEmbeddedColor(product);
+    var lower = p.toLowerCase();
+
+    // Set/bundle composti (es. "Cuddle Band 2 Complete Set + Hugs Plus") non vanno
+    // confusi con i singoli prodotti che nominano: lasciali come sono.
+    if (lower.indexOf('complete set') !== -1 || lower.indexOf(' + ') !== -1) return p;
+
+    // Babywearing
+    if (lower.indexOf('cuddle band 2 modal') !== -1) return 'Cuddle Band 2 Modal';
+    if (lower.indexOf('watersling') !== -1) return 'Cuddle Band 2 Breeze';
+    if (lower.indexOf('cuddle band 2 newborn baby wrap') !== -1) return 'Cuddle Band 2';
+    if (lower.indexOf('cuddle band newborn baby wrap') !== -1) return 'Cuddle Band 1';
+    if (lower.indexOf('cuddle carry') !== -1) return 'Cuddle Carry';
+    if (lower.indexOf('neck support') !== -1 || lower.indexOf('head support pillow') !== -1) return 'Neck Support';
+    if (lower.indexOf('magic flip') !== -1) return 'Magic Flip';
+    if (lower.indexOf('teething pad') !== -1 || lower.indexOf('chew pad') !== -1) return 'Teething Pad';
+    if (lower.indexOf('washing bag') !== -1) return 'Washing Bag';
+
+    // Pregnancy
+    if (lower.indexOf('pillowcase for hugs') !== -1) return 'Pillowcase for Hugs';
+    if (lower.indexOf('hugs bamboo') !== -1) return 'Hugs Bamboo';
+    if (lower.indexOf('hugs plus') !== -1) return 'Hugs Plus';
+    if (lower.indexOf('hugs body') !== -1 || p === 'Hugs') return 'Hugs';
+    if (lower.indexOf('belly band') !== -1 || lower.indexOf('comfort band') !== -1) return 'Comfort Band';
+    if (lower.indexOf('leggings') !== -1 || lower.indexOf('leggins') !== -1) return 'Leggins';
+    if (lower.indexOf('newborn bag') !== -1) return 'Newborn Bags';
+
+    return p;
   }
 
   // Ordine fisso richiesto per categorie e, dentro ciascuna, per prodotto
